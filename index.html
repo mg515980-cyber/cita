@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una pregunta para ti</title>
+<meta name="claude:search" content="Invitación web interactiva para pedirle una cita a alguien. Pregunta “¿Quieres salir conmigo?” con un botón No que se escapa y se achica, y luego pasos para elegir comida, lugar, día y hora, terminando con un resumen para enviar por WhatsApp. Estilo romántico de atardecer junto al mar.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9df;--card:#fffaf6;--ink:#3a2141;--soft:#7d6383;--acc:#e0566b;--acc2:#ffd36e;--line:#f0d4cb;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22162b;--card:#2f2139;--ink:#fbe9df;--soft:#c5aecb;--line:#47344f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#22162b;--card:#2f2139;--ink:#fbe9df;--soft:#c5aecb;--line:#47344f;color-scheme:dark}
+*{box-sizing:inherit}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;display:grid;place-items:center;padding:16px;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px 24px;width:100%;max-width:440px;text-align:center;position:relative;box-shadow:0 20px 50px -25px #e0566b66}
+h1{font:400 clamp(1.9rem,7vw,2.4rem)/1.15 "Young Serif",Georgia,serif;margin:.2em 0 .4em}
+p{color:var(--soft);margin:0 0 20px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc);width:22px;border-radius:4px}
+button,.btn{font:600 1rem Outfit,sans-serif;border:0;border-radius:999px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-block}
+.si{background:var(--acc);color:#fff;transition:transform .3s}
+.no{background:transparent;color:var(--soft);border:1px solid var(--line);transition:transform .25s,left .25s,top .25s}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:60px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.opt{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:14px 4px;font-weight:400}
+.opt b{display:block;font-size:1.7rem}.opt.sel{border-color:var(--acc);background:#e0566b1f}
+input{width:100%;font:inherit;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-bottom:14px}
+.hint{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:999px;font-size:.85rem;white-space:nowrap;opacity:0;transition:opacity .3s}
+.hint.show{opacity:1}
+.sum{display:none;text-align:left;border-top:1px solid var(--line);margin:0 0 20px}.sum div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.sum span{color:var(--soft)}
+.back{background:none;color:var(--soft);font-weight:400;padding:8px}
+.cf{position:fixed;top:-40px;pointer-events:none;z-index:20;animation:cae linear forwards}
+@keyframes cae{to{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.9}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main class="card" id="app"></main>
+<div class="hint" id="hint"></div>
+<script>
+const nombre=decodeURIComponent(location.hash.slice(1)).replace(/[<>&"]/g,'')||'Laura';const CORREO='mg515980@gmail.com';
+const d={comida:'',lugar:'',fecha:'',hora:'',busca:''},t0=new Date(),hoy=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0'),app=document.getElementById('app'),hint=document.getElementById('hint');
+let vblob=null;
+async function dibujar(fe,msg){
+ try{await document.fonts.load('40px "Young Serif"');await document.fonts.load('30px Outfit')}catch(e){}
+ const c=document.getElementById('v'),x=c.getContext('2d'),W=900,H=1260,S='"Young Serif",Georgia,serif',O='Outfit,system-ui,sans-serif';
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a2141');g.addColorStop(1,'#e0566b');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#fffaf6';x.beginPath();x.roundRect(50,50,800,1160,36);x.fill();
+ x.textAlign='center';x.fillStyle='#3a2141';x.font='64px '+S;x.fillText('Invitación',W/2,170);
+ x.fillStyle='#7d6383';x.font='30px '+O;x.fillText('primera cita',W/2,216);
+ x.font='64px '+O;x.fillText('💗',W/2,310);
+ x.fillStyle='#e0566b';x.font='52px '+S;x.fillText('Para '+nombre,W/2,400,700);
+ const F=fe.charAt(0).toUpperCase()+fe.slice(1);
+ const rows=[['Comida',d.comida],['Lugar',d.lugar],['Día',F],['Hora',d.hora],['Te paso a buscar',d.busca],['Después','🌊 Paseo por la playa']];
+ x.textAlign='left';rows.forEach(([a,b],i)=>{const y=470+i*95;x.fillStyle='#7d6383';x.font='24px '+O;x.fillText(a,110,y);x.fillStyle='#3a2141';x.font='36px '+S;x.fillText(b,110,y+42,680)});
+ x.setLineDash([14,12]);x.strokeStyle='#cdb6c8';x.lineWidth=3;x.beginPath();x.moveTo(90,1062);x.lineTo(810,1062);x.stroke();x.setLineDash([]);
+ x.fillStyle='#8a3a5c';[50,850].forEach(px=>{x.beginPath();x.arc(px,1062,26,0,7);x.fill()});
+ x.textAlign='center';x.fillStyle='#3a2141';x.font='32px '+S;x.fillText('Nos vemos 💗',W/2,1150,700);
+ x.fillStyle='#7d6383';x.font='24px '+O;
+ c.toBlob(b=>{vblob=b});const im=new Image();im.src=c.toDataURL('image/png');im.alt='Invitación';im.style.cssText='width:100%;border-radius:18px;margin-bottom:16px;display:block';c.replaceWith(im);
+ document.getElementById('w').onclick=()=>compartir(msg);
+}
+async function compartir(msg){
+ const wa='https://wa.me/?text='+encodeURIComponent(msg);
+ if(!vblob){window.open(wa,'_blank');return}
+ const f=new File([vblob],'invitacion.png',{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':vblob})]);aviso('Imagen copiada. Pégala en el chat con Ctrl+V');return}catch(e){}
+ try{const dl=await window.claude?.use('downloads');if(dl){await dl.save({filename:'invitacion.png',data:vblob});aviso('Guardada. Adjúntala en WhatsApp')}}catch(e){}
+ window.open(wa,'_blank');
+}
+function fiesta(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ app.animate([{transform:'scale(.92)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:500,easing:'ease-out'});
+ const em=['💗','🌊','✨','🍟','🌭','💖'];
+ for(let i=0;i<46;i++){const s=document.createElement('span');s.className='cf';s.textContent=em[i%em.length];
+  s.style.cssText=`left:${Math.random()*100}vw;font-size:${16+Math.random()*22}px;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s;--dx:${Math.random()*80-40}px`;
+  document.body.appendChild(s);setTimeout(()=>s.remove(),6500)}
+}
+const frases=['¿Segura?','Piénsalo bien…','Ese botón no funciona','Casi lo pillas 😅','Ya, en serio, el otro'];
+let intentos=0;
+const dots=n=>`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i==n?'on':''}"></i>`).join('')}</div>`;
+function aviso(t){hint.textContent=t;hint.classList.add('show');clearTimeout(aviso.t);aviso.t=setTimeout(()=>hint.classList.remove('show'),1600)}
+function pregunta(){
+ app.innerHTML=`${dots(0)}<h1>¿Quieres salir conmigo${nombre?', '+nombre:''}?</h1><p>Tengo un plan. Solo falta que digas que sí.</p><div class="row" id="r"><button class="si" id="si">Sí, salgamos</button><button class="no" id="no">No</button></div>`;
+ const no=document.getElementById('no'),si=document.getElementById('si');
+ si.onclick=paso1;
+ const huir=e=>{e.preventDefault();intentos++;
+  if(intentos>=frases.length){no.remove();si.style.transform='scale(1.15)';app.querySelector('p').textContent='Ya no hay botón de “No”.';aviso('Psst… dile que sí');return}
+  no.textContent=frases[intentos-1];no.style.position='relative';
+  no.style.left=(Math.random()*160-80)+'px';no.style.top=(Math.random()*60-30)+'px';
+  no.style.transform=`scale(${1-intentos*.12})`;si.style.transform=`scale(${1+intentos*.06})`};
+ no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')huir(e)});no.onclick=huir;
+}
+function paso1(){
+ const ops=[['🍔','Hamburguesas'],['🍕','Pizza'],['🍣','Sushi'],['🍟','Papas fritas'],['🌭','Completos'],['🍦','Helado']];
+ app.innerHTML=`${dots(1)}<h1>¿Qué se te antoja?</h1><p>Tú eliges, yo me encargo del resto.</p><div class="grid">${ops.map(([e,t])=>`<button class="opt" data-v="${e} ${t}"><b>${e}</b>${t}</button>`).join('')}</div><button class="back" onclick="pregunta()">Volver</button>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{d.comida=b.dataset.v;paso2()});
+}
+function paso2(){
+ app.innerHTML=`${dots(2)}<h1>¿Dónde y cuándo?</h1><p>${d.comida}, y después una vuelta por la playa 🌊. Si tienes un lugar favorito, anótalo.</p><input id="l" placeholder="Lugar (opcional)" value="${d.lugar}"><input id="p" placeholder="¿Dónde te paso a buscar?" value="${d.busca}"><input id="f" type="date" min="${hoy}" value="${d.fecha}"><input id="h" type="time" value="${d.hora||'20:00'}"><div class="row"><button class="back" onclick="paso1()">Volver</button><button class="si" id="c">Continuar</button></div>`;
+ document.getElementById('c').onclick=()=>{d.lugar=l.value.trim()||'Sorpréndeme';d.fecha=f.value;d.hora=h.value;
+  d.busca=p.value.trim();if(!d.fecha)return aviso('Elige un día');if(d.fecha<hoy)return aviso('Ese día ya pasó');if(!d.busca)return aviso('Dime dónde te paso a buscar');paso3()};
+}
+function paso3(){setTimeout(fiesta,200);setTimeout(()=>dibujar(fe,msg),50);
+ const fe=new Date(d.fecha+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+ const msg=`¡Sí, salgamos! Comemos ${d.comida} (${d.lugar}), el ${fe} a las ${d.hora}. Pásame a buscar a: ${d.busca}. Después damos una vuelta por la playa. — ${nombre}`;
+ app.innerHTML=`${dots(3)}<h1>¡Es una cita!</h1><p>Toca el botón para confirmar y quedamos.</p><canvas id="v" width="900" height="1260" style="width:100%;border-radius:18px;margin-bottom:16px"></canvas><div class="sum"><div><span>Comida</span>${d.comida}</div><div><span>Lugar</span>${d.lugar}</div><div><span>Día</span>${fe}</div><div><span>Hora</span>${d.hora}</div><div><span>Te paso a buscar</span>${d.busca.replace(/[<>&"]/g,'')}</div><div><span>Después</span>🌊 Paseo por la playa</div></div><button class="si" id="w">Copiar imagen</button><p style="margin:14px 0 4px;font-size:.9rem">Si no se abre, mantén apretada la invitación para guardarla.</p><a class="back" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Enviar solo el texto por WhatsApp</a><br><button class="back" onclick="paso2()">Cambiar algo</button>`;
+}
+pregunta();
+</script></body></html>
